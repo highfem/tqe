@@ -1,5 +1,6 @@
 #!/bin/bash -l
 #SBATCH --job-name=gm1-data
+#SBATCH --account=sm115
 #SBATCH --nodes=1
 #SBATCH --time=23:59:59
 #SBATCH --partition=normal

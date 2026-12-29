@@ -27,9 +27,16 @@ data.
 
 ## Running on Daint
 
-Create the conda environment from
-[`../amatrice/envs/environment.yaml`](../amatrice/envs/environment.yaml), then
-submit everything for one variant from this directory:
+Create the conda environment on scratch, since it has too many files for the
+quota of the home folder:
+
+```bash
+conda env create -p /capstor/scratch/cscs/$USER/gm1-shakemovie/env \
+  -f ../amatrice/envs/environment.yaml
+```
+
+Jobs are charged to project `sm115`; export `SBATCH_ACCOUNT` to use another one.
+Submit everything for one variant from this directory:
 
 ```bash
 bash scripts/submit.sh ray_l2
@@ -48,9 +55,9 @@ arguments are passed on to `main.py`, e.g. `--config.training.n_steps=100`.
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `WORKDIR` | `$SCRATCH/tqe-shakemovie` | Data, checkpoints and logs of all variants |
+| `WORKDIR` | `/capstor/scratch/cscs/$USER/gm1-shakemovie/workdir` | Data, checkpoints and logs of all variants |
 | `SHAKEMOVIE_RAW_DIR` | `raw_waveforms_shakemovie-v3` on `/capstor/store` | Raw SeisBench data |
-| `CONDA_ENV` | `tqe` | Conda environment |
+| `CONDA_ENV` | `/capstor/scratch/cscs/$USER/gm1-shakemovie/env` | Conda environment, name or path |
 | `AE_DIR` | Simon's `gm1-shakemovie/weights` on `/capstor/store` | Folder with `target_encoder` and `context_encoder` |
 | `AUTOENCODERS` | the pair in `AE_DIR` | `<target>,<context>`, absolute paths or names in `$WORKDIR/checkpoints` |
 | `DDM_JOBS` | `7` | Number of chained 24 h training jobs (`submit.sh`) |

@@ -4,8 +4,10 @@ export SHAKEMOVIE_RAW_DIR="${SHAKEMOVIE_RAW_DIR:-/capstor/store/cscs/sdsc/sd28/m
 # Absolute paths, or names of checkpoints in $WORKDIR/checkpoints.
 AE_DIR="${AE_DIR:-/capstor/store/cscs/sdsc/sd28/migrated_store_16_01_2025/users/simon/gm1-shakemovie/weights}"
 AUTOENCODERS="${AUTOENCODERS:-$AE_DIR/target_encoder,$AE_DIR/context_encoder}"
-export WORKDIR="${WORKDIR:-$SCRATCH/tqe-shakemovie}"
-CONDA_ENV="${CONDA_ENV:-tqe}"
+ROOT=/capstor/scratch/cscs/$USER/gm1-shakemovie
+export WORKDIR="${WORKDIR:-$ROOT/workdir}"
+CONDA_ENV="${CONDA_ENV:-$ROOT/env}"  # name or path
+export PYTHONNOUSERSITE=1  # ignore packages in ~/.local
 
 VARIANT="${1:?usage: <script> VARIANT}"
 case "$VARIANT" in
