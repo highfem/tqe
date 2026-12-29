@@ -40,6 +40,8 @@ All experiments are driven through `main.py`.
 | `--experiment` | *(required)* | `autoencoder`, `latent_diffusion`, `latent_wgan`, `latent_consistency_distillation`, `classifier` |
 | `--mode` | `train` | `train` or `evaluate` |
 | `--usewand` | `False` | Log run to Weights & Biases |
+| `--wandb_project` | `highfem-tqe-training` | Weights & Biases project for training runs |
+| `--run_name` | `<model_type>-<config hash>` | Checkpoint and Weights & Biases run name |
 | `--batch-size-per-device` | `64` | Per-device batch size |
 | `--autoencoder_checkpoints` | `target_encoder,context_encoder` | Comma-separated checkpoint names for autoencoder submodels |
 | `--autoencoder_checkpoints_steps` | `best,best` | Checkpoint step for each autoencoder (`best` or a step number) |

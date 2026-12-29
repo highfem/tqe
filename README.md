@@ -58,7 +58,9 @@ The output contains `target_hat`, `context`, and `meta` datasets.
 ## Experiments
 
 To replicate the manuscript experiments (data preprocessing, training,
-evaluation), see [experiments/amatrice](./experiments/amatrice/).
+evaluation), see [experiments/amatrice](./experiments/amatrice/). The same code
+trains on global Shakemovie data, see
+[experiments/shakemovie](./experiments/shakemovie/).
 
 ## Development
 

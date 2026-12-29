@@ -38,6 +38,14 @@ flags.DEFINE_enum(
   "either train the (latent) model or simulate using it",
 )
 flags.DEFINE_bool("usewand", False, "register run to wandb")
+flags.DEFINE_string(
+  "wandb_project", "highfem-tqe-training", "wandb project for training runs"
+)
+flags.DEFINE_string(
+  "run_name",
+  None,
+  "checkpoint and wandb run name, defaults to '<model_type>-<config hash>'",
+)
 flags.DEFINE_string("outfile", None, "h5 output path (evaluate mode)")
 flags.DEFINE_integer(
   "batch-size-per-device", 64, "batch size PER DEVICE (GPU/CPU)"
@@ -98,7 +106,7 @@ def main(argv):
   hsh = hash_value(config)
   logging.info("run hash: %s", hsh)
   log_jax_env()
-  run_name = f"{FLAGS.config.model_type}-{hsh}"
+  run_name = FLAGS.run_name or f"{FLAGS.config.model_type}-{hsh}"
 
   workdir = FLAGS.workdir
   if not pathlib.Path(workdir).exists():
@@ -126,7 +134,7 @@ def main(argv):
 
   if FLAGS.usewand:
     wandb.init(
-      project="highfem-tqe-training",
+      project=FLAGS.wandb_project,
       config=config,
       dir=os.path.join(FLAGS.workdir, "wandb"),
       id=run_name,

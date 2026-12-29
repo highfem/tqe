@@ -1,0 +1,60 @@
+# Shakemovie experiment
+
+Training inputs for a latent flow matching model that maps global Shakemovie
+synthetics (context) to observed seismograms (target). The training code is
+shared with [Amatrice](../amatrice/); this directory only holds the dataset
+builder, configs and Slurm scripts.
+
+## Variants
+
+All variants use the same models and hyperparameters and differ only in the
+data.
+
+| Variant | Traces kept if the best component has |
+|---------|---------------------------------------|
+| `ray_l2` | Rayleigh-window L2 misfit <= 1 |
+| `ray_env` | Rayleigh-window envelope misfit <= 2 |
+| `data_ratio` | 0.6 < `data_ratio` <= 5 |
+| `filter_ray_l2`, `filter_ray_env`, `filter_data_ratio` | the same rules, with observations filtered to 0.005-2 Hz and synthetics to 0.005-0.05 Hz |
+
+- Undefined (NaN) misfits count as 0 and therefore pass, as in the November
+  2025 runs.
+- The kept traces are split 90/10 into train and test at random, so test traces
+  come from earthquakes that also occur in the training set.
+- Some observed records contain about 12 min of extra samples before their
+  documented start time. The builder removes them; the November 2025 datasets
+  did not, which left these pairs misaligned.
+
+## Running on Daint
+
+Create the conda environment from
+[`../amatrice/envs/environment.yaml`](../amatrice/envs/environment.yaml), then
+submit everything for one variant from this directory:
+
+```bash
+bash scripts/submit.sh ray_l2
+```
+
+This chains the dataset build, both autoencoders and the latent diffusion
+model. To run the steps yourself:
+
+```bash
+sbatch scripts/00-build-dataset.sh ray_l2
+sbatch scripts/01-train-autoencoder.sh ray_l2 target
+sbatch scripts/01-train-autoencoder.sh ray_l2 context
+sbatch scripts/02-train-latent-diffusion.sh ray_l2
+```
+
+Resubmitting a training script resumes from its last checkpoint. Extra
+arguments are passed on to `main.py`, e.g. `--config.training.n_steps=100`.
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `WORKDIR` | `$SCRATCH/tqe-shakemovie` | Data, checkpoints and logs of all variants |
+| `SHAKEMOVIE_RAW_DIR` | `raw_waveforms_shakemovie-v3` on `/capstor/store` | Raw SeisBench data |
+| `CONDA_ENV` | `tqe` | Conda environment |
+| `AUTOENCODERS` | the variant's own | Autoencoder checkpoints in `$WORKDIR/checkpoints`, as `<target_encoder...>,<context_encoder...>` |
+| `AE_JOBS`, `DDM_JOBS` | `3`, `7` | Number of chained 24 h jobs per model (`submit.sh`) |
+
+A built dataset takes up to about 145 GB. Checkpoints are written to
+`$WORKDIR/checkpoints/<model>-<variant>`.
