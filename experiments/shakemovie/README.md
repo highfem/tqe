@@ -35,13 +35,11 @@ submit everything for one variant from this directory:
 bash scripts/submit.sh ray_l2
 ```
 
-This chains the dataset build, both autoencoders and the latent diffusion
-model. To run the steps yourself:
+This chains the dataset build and the latent diffusion model. To run the steps
+yourself:
 
 ```bash
 sbatch scripts/00-build-dataset.sh ray_l2
-sbatch scripts/01-train-autoencoder.sh ray_l2 target
-sbatch scripts/01-train-autoencoder.sh ray_l2 context
 sbatch scripts/02-train-latent-diffusion.sh ray_l2
 ```
 
@@ -53,8 +51,26 @@ arguments are passed on to `main.py`, e.g. `--config.training.n_steps=100`.
 | `WORKDIR` | `$SCRATCH/tqe-shakemovie` | Data, checkpoints and logs of all variants |
 | `SHAKEMOVIE_RAW_DIR` | `raw_waveforms_shakemovie-v3` on `/capstor/store` | Raw SeisBench data |
 | `CONDA_ENV` | `tqe` | Conda environment |
-| `AUTOENCODERS` | the variant's own | Autoencoder checkpoints in `$WORKDIR/checkpoints`, as `<target_encoder...>,<context_encoder...>` |
-| `AE_JOBS`, `DDM_JOBS` | `3`, `7` | Number of chained 24 h jobs per model (`submit.sh`) |
+| `AE_DIR` | Simon's `gm1-shakemovie/weights` on `/capstor/store` | Folder with `target_encoder` and `context_encoder` |
+| `AUTOENCODERS` | the pair in `AE_DIR` | `<target>,<context>`, absolute paths or names in `$WORKDIR/checkpoints` |
+| `DDM_JOBS` | `7` | Number of chained 24 h training jobs (`submit.sh`) |
 
 A built dataset takes up to about 145 GB. Checkpoints are written to
 `$WORKDIR/checkpoints/<model>-<variant>`.
+
+## Autoencoders
+
+All variants share one pretrained pair, a target and a context encoder, which is
+also the pair the November 2025 runs used (`target_encoder-481396d8...` and
+`context_encoder-a74e9f38...`, 200,000 steps). It is read in place from `AE_DIR`.
+It was not trained on the splits built here, so it may have seen test traces.
+
+To train a new pair instead, pick the variant whose data it should use, and
+export the result for all later submissions:
+
+```bash
+sbatch scripts/00-build-dataset.sh ray_l2  # must finish first
+sbatch scripts/01-train-autoencoder.sh ray_l2 target
+sbatch scripts/01-train-autoencoder.sh ray_l2 context
+export AUTOENCODERS=target_encoder-ray_l2,context_encoder-ray_l2
+```

@@ -9,9 +9,6 @@
 source scripts/env.sh
 shift
 
-# export AUTOENCODERS to use other checkpoints from $WORKDIR/checkpoints
-AUTOENCODERS="${AUTOENCODERS:-target_encoder-$VARIANT,context_encoder-$VARIANT}"
-
 srun --ntasks=1 python ../amatrice/main.py \
   --experiment=latent_diffusion \
   --mode=train \

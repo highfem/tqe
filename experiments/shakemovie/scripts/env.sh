@@ -1,5 +1,9 @@
 # Shared settings, sourced by all jobs. Override by exporting the variables.
 export SHAKEMOVIE_RAW_DIR="${SHAKEMOVIE_RAW_DIR:-/capstor/store/cscs/sdsc/sd28/migrated_store_16_01_2025/data-raw/gm1/raw_waveforms_shakemovie-v3}"
+# One autoencoder pair for all variants: the one used by the November 2025 runs.
+# Absolute paths, or names of checkpoints in $WORKDIR/checkpoints.
+AE_DIR="${AE_DIR:-/capstor/store/cscs/sdsc/sd28/migrated_store_16_01_2025/users/simon/gm1-shakemovie/weights}"
+AUTOENCODERS="${AUTOENCODERS:-$AE_DIR/target_encoder,$AE_DIR/context_encoder}"
 export WORKDIR="${WORKDIR:-$SCRATCH/tqe-shakemovie}"
 CONDA_ENV="${CONDA_ENV:-tqe}"
 
