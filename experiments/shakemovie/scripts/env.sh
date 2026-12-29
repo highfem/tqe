@@ -7,6 +7,8 @@ AUTOENCODERS="${AUTOENCODERS:-$AE_DIR/target_encoder,$AE_DIR/context_encoder}"
 ROOT=/capstor/scratch/cscs/$USER/gm1-shakemovie
 export WORKDIR="${WORKDIR:-$ROOT/workdir}"
 CONDA_ENV="${CONDA_ENV:-$ROOT/env}"  # name or path
+# Permanent copy of the checkpoints: files on scratch are deleted automatically.
+BACKUP_DIR="${BACKUP_DIR:-/capstor/store/cscs/sdsc/sd28/migrated_store_16_01_2025/kadek/gm1-shakemovie/checkpoints}"
 export PYTHONNOUSERSITE=1  # ignore packages in ~/.local
 
 VARIANT="${1:?usage: <script> VARIANT}"
@@ -22,6 +24,8 @@ fi
 export PYTHONPATH="$PWD/../../src${PYTHONPATH:+:$PYTHONPATH}"
 mkdir -p "$WORKDIR/data" "$WORKDIR/wandb"
 
-source "${CONDA_ROOT:-$HOME/miniconda3}/etc/profile.d/conda.sh"
-conda activate "$CONDA_ENV"
+if [ -z "${NO_CONDA:-}" ]; then
+  source "${CONDA_ROOT:-$HOME/miniconda3}/etc/profile.d/conda.sh"
+  conda activate "$CONDA_ENV"
+fi
 set -euo pipefail

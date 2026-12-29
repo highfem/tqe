@@ -106,3 +106,16 @@ def test_training_configs(name, variant):
   assert config.representation.max_len <= builder.N_SAMPLES
   if "ddm" in name:
     assert config.data.condition_length == len(builder.META_COLUMNS)
+
+
+@pytest.mark.parametrize("variant", VARIANTS)
+def test_transformer_size(variant):
+  path = CONFIGS / "config-ddm-fm-dit.py"
+  spec = importlib.util.spec_from_file_location("config", path)
+  module = importlib.util.module_from_spec(spec)
+  spec.loader.exec_module(module)
+  config = module.get_config(variant)
+  net = config.model.nn.dit_score_net
+  size = (net.n_blocks, net.n_channels, net.n_heads, config.training.batch_size)
+  large = variant in ("data_ratio", "filter_data_ratio")
+  assert size == ((16, 1024, 16, 32) if large else (12, 768, 12, 64))

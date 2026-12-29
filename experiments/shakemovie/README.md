@@ -7,8 +7,8 @@ builder, configs and Slurm scripts.
 
 ## Variants
 
-All variants use the same models and hyperparameters and differ only in the
-data.
+The variants differ in the data and in the size of the transformer. All other
+hyperparameters are the same.
 
 | Variant | Traces kept if the best component has |
 |---------|---------------------------------------|
@@ -17,6 +17,11 @@ data.
 | `data_ratio` | 0.6 < `data_ratio` <= 5 |
 | `filter_ray_l2`, `filter_ray_env`, `filter_data_ratio` | the same rules, with observations filtered to 0.005-2 Hz and synthetics to 0.005-0.05 Hz |
 
+- `data_ratio` and `filter_data_ratio` use the large transformer (16 blocks, 1024
+  channels, 16 heads, batch size 8 per GPU), as in the November 2025 runs. The
+  other variants use the base one (12 blocks, 768 channels, 12 heads, batch size
+  16 per GPU). Differences between these two groups are therefore not only due to
+  the data.
 - Undefined (NaN) misfits count as 0 and therefore pass, as in the November
   2025 runs.
 - The kept traces are split 90/10 into train and test at random, so test traces
@@ -42,12 +47,13 @@ Submit everything for one variant from this directory:
 bash scripts/submit.sh ray_l2
 ```
 
-This chains the dataset build and the latent diffusion model. To run the steps
-yourself:
+This chains the dataset build and the latent diffusion model, and backs up the
+checkpoints after each training job. To run the steps yourself:
 
 ```bash
 sbatch scripts/00-build-dataset.sh ray_l2
 sbatch scripts/02-train-latent-diffusion.sh ray_l2
+sbatch scripts/03-backup-checkpoints.sh ray_l2
 ```
 
 Resubmitting a training script resumes from its last checkpoint. Extra
@@ -57,6 +63,7 @@ arguments are passed on to `main.py`, e.g. `--config.training.n_steps=100`.
 |----------|---------|-------------|
 | `WORKDIR` | `/capstor/scratch/cscs/$USER/gm1-shakemovie/workdir` | Data, checkpoints and logs of all variants |
 | `SHAKEMOVIE_RAW_DIR` | `raw_waveforms_shakemovie-v3` on `/capstor/store` | Raw SeisBench data |
+| `BACKUP_DIR` | `kadek/gm1-shakemovie/checkpoints` on `/capstor/store` (sd28) | Permanent copy of the checkpoints |
 | `CONDA_ENV` | `/capstor/scratch/cscs/$USER/gm1-shakemovie/env` | Conda environment, name or path |
 | `AE_DIR` | Simon's `gm1-shakemovie/weights` on `/capstor/store` | Folder with `target_encoder` and `context_encoder` |
 | `AUTOENCODERS` | the pair in `AE_DIR` | `<target>,<context>`, absolute paths or names in `$WORKDIR/checkpoints` |
@@ -64,6 +71,20 @@ arguments are passed on to `main.py`, e.g. `--config.training.n_steps=100`.
 
 A built dataset takes up to about 145 GB. Checkpoints are written to
 `$WORKDIR/checkpoints/<model>-<variant>`.
+
+## Checkpoint backup
+
+Files on scratch are deleted automatically, which is how the weights of the
+November 2025 runs were lost. `03-backup-checkpoints.sh` therefore copies the best
+and the two latest checkpoints of a variant to `BACKUP_DIR`, about 18 GB for the
+large and 8 GB for the base transformer. It stops without copying if the backup
+is ahead of the checkpoints on scratch. To restore a backup:
+
+```bash
+rsync -a "$BACKUP_DIR/latent_diffusion-data_ratio" "$WORKDIR/checkpoints/"
+```
+
+Autoencoders trained with `01-train-autoencoder.sh` are not backed up.
 
 ## Autoencoders
 

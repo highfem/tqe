@@ -1,5 +1,8 @@
 import ml_collections
 
+# the November 2025 runs of these variants used the larger transformer
+LARGE_VARIANTS = ("data_ratio", "filter_data_ratio")
+
 
 def new_dict(**kwargs):
   return ml_collections.ConfigDict(initial_dictionary=kwargs)
@@ -11,7 +14,10 @@ def get_config(variant):
   config.rng_key = 123
   config.model_type = "latent_diffusion"
 
-  batch_size_per_gpu = 16
+  if variant in LARGE_VARIANTS:  # 455M parameters
+    n_channels, n_blocks, n_heads, batch_size_per_gpu = 1024, 16, 16, 8
+  else:  # 200M parameters
+    n_channels, n_blocks, n_heads, batch_size_per_gpu = 768, 12, 12, 16
   n_out_channels = 3
   n_latent_channels = 8
 
@@ -28,10 +34,10 @@ def get_config(variant):
       name="dit",
       dit_score_net=new_dict(
         n_out_channels=n_latent_channels,
-        n_channels=768,  # 768, 1024
+        n_channels=n_channels,
         patch_size=2,
-        n_blocks=12,  # 12, 16
-        n_heads=12,  # 12, 16
+        n_blocks=n_blocks,
+        n_heads=n_heads,
         dropout_rate=0.0,
         n_embedding_dimension=256,
         do_context_projections=True,

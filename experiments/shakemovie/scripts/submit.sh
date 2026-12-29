@@ -1,6 +1,6 @@
 #!/bin/bash
 # Submit the data build and the latent diffusion model of one variant as a chain
-# of dependent jobs. The autoencoders are pretrained, see scripts/env.sh.
+# of dependent jobs. A backup job copies the checkpoints after each training job. The autoencoders are pretrained, see scripts/env.sh.
 #
 # usage: bash scripts/submit.sh VARIANT
 #
@@ -23,5 +23,7 @@ for _ in $(seq "$DDM_JOBS"); do
     --dependency="$dependency" scripts/02-train-latent-diffusion.sh "$VARIANT")
   id="${id%%;*}"
   dependency="afterok:$data,afterany:$id"
+  sbatch --parsable --kill-on-invalid-dep=yes --dependency="afterany:$id" \
+    scripts/03-backup-checkpoints.sh "$VARIANT" > /dev/null
 done
 echo "latent diffusion (last job): $id"
